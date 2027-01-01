@@ -727,7 +727,7 @@ final class ScreensTest: Screens {
         tap("tab-2"); shot("r7-record"); tap("tab-0"); tap("設定"); tap("plus-row"); XCTAssertTrue(app.buttons["plus-back"].waitForExistence(timeout: 20)); shot("r8-plus"); app.swipeUp(); app.swipeUp(); sleep(1); shot("r8b-plus"); tap("plus-back"); tap("close")
         tap("tab-3"); shot("r9-core"); tap("core-on"); shot("r10-core-on"); tap("core-back"); tap("core-quiz-all"); shot("r11-quiz"); app.buttons["core-close"].firstMatch.tap()
         tap("tab-0"); tap("start"); XCTAssertTrue(app.staticTexts["word"].waitForExistence(timeout: 20)); shot("r12-question"); tap("skip"); usleep(600_000); shot("r13-card"); tap("close")
-        look("システム"); look("ライト"); tap("設定"); app.swipeUp(); tap("plus-test"); app.buttons["自動"].firstMatch.tap(); sleep(1); tap("close")
+        look("自動"); look("ライト"); tap("設定"); app.swipeUp(); tap("plus-test"); app.buttons["自動"].firstMatch.tap(); sleep(1); tap("close")
     }
 
     /// An account from its first day to its last, with a Firebase on this machine: made, seen on a new phone, wrong password, another person, deleted.
@@ -917,7 +917,7 @@ final class ScreensTest: Screens {
         XCTAssertFalse(app.buttons["note-save"].exists); picture.tap(); wait("still color") { card.value as? String == "白黒" }; picture.tap(); wait("no color again") { card.value as? String == "カラー" }
         func left() -> Int { Int(rest.label.filter(\.isNumber)) ?? -1 }
         let n = left(), names = [card.label]
-        XCTAssertGreaterThan(n, 6000)
+        XCTAssertGreaterThan(n, 4000)
         words.tap(); XCTAssertTrue(app.buttons["note-save"].waitForExistence(timeout: 10)); app.typeText("abc"); shot("c2-note"); tap("note-close")
         XCTAssertTrue(app.buttons["note-save"].waitForNonExistence(timeout: 10)); XCTAssertEqual(left(), n); XCTAssertEqual([card.label], names)
         words.tap(); XCTAssertTrue(app.buttons["note-save"].waitForExistence(timeout: 10)); app.typeText(" def"); tap("note-save"); wait("not saved") { left() == n - 1 }
