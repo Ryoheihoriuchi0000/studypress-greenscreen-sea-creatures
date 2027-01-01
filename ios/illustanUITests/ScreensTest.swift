@@ -97,7 +97,7 @@ final class ScreensTest: Screens {
         tap("n-\(n)")
     }
 
-    var count: String { app.staticTexts["count"].label }
+    var count: String { app.staticTexts["count"].firstMatch.label }  // two of them while the page turns
     /// The id of the word that is asked.
     var word: String {
         let w = app.staticTexts["word"]
