@@ -225,6 +225,7 @@ private struct FolderCover: View {
                     Spacer(minLength: 0)
                     Text(verbatim: "\(count)校").font(.system(size: 12, weight: .bold)).frame(height: 15)
                 }
+                .frame(maxWidth: .infinity)  // as wide as a book with a bar, so the chip has its place at the right
                 .foregroundStyle(Color.ink).padding(.top, 18).padding(.bottom, 5).overlay(alignment: .topTrailing) { if current { NowChip() } }
             }
         }
@@ -234,7 +235,7 @@ private struct FolderCover: View {
 }
 private struct NowChip: View {
     var body: some View {
-        Text("学習中").font(.system(size: 10, weight: .heavy)).foregroundStyle(Color.onSun).padding(.horizontal, 6).frame(height: 17).background(Color.sun, in: RoundedRectangle(cornerRadius: 5)).offset(x: 3, y: -1)
+        Text("学習中").font(.system(size: 10, weight: .heavy)).fixedSize().foregroundStyle(Color.onSun).padding(.horizontal, 6).frame(height: 17).background(Color.sun, in: RoundedRectangle(cornerRadius: 5)).offset(x: 3, y: -1)
     }
 }
 /// One line on a front. A long one may go a little over the pressed line before it gets smaller.
