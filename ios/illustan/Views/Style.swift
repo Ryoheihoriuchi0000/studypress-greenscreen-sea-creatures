@@ -301,9 +301,11 @@ struct LeatherBook<Content: View>: View {
 struct BookCover: View {
     let book: Book
     /// The name of a university gets just its own lines: with one to spare, 早稲田 would break in two instead of getting smaller.
-    private var lines: Int { book.folder == nil ? 2 : book.cover.split(separator: "\n").count }
+    /// So does a name of three letters, as 難関大.
+    private var whole: Bool { book.folder != nil || book.cover.count <= 3 }
+    private var lines: Int { whole ? book.cover.split(separator: "\n").count : 2 }
     var body: some View {
-        LeatherBook(color: .level(book)) { Text(book.cover).font(.system(size: 16, weight: .heavy)).foregroundStyle(Color.night).lineLimit(lines).minimumScaleFactor(0.45).multilineTextAlignment(.center).padding(.horizontal, book.folder == nil ? 0 : -3) }
+        LeatherBook(color: .level(book)) { Text(book.cover).font(.system(size: 16, weight: .heavy)).foregroundStyle(Color.night).lineLimit(lines).minimumScaleFactor(0.45).multilineTextAlignment(.center).padding(.horizontal, whole ? -3 : 0) }
             .frame(width: 54, height: 64).accessibilityHidden(true)
     }
 }

@@ -648,7 +648,7 @@ final class ScreensTest: Screens {
         XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 20)); tap("tab-3")
         for w in ["behind", "in front of", "beyond", "within"] {
             let c = app.descendants(matching: .any)["core-" + w].firstMatch
-            for _ in 0..<8 where !(c.exists && c.isHittable) { app.swipeUp() }
+            for _ in 0..<8 where !(c.exists && c.isHittable && c.frame.midY < app.windows.firstMatch.frame.height * 0.74) { app.swipeUp(velocity: .slow) }  // not under the button of the quiz
             tap("core-" + w); sleep(1); shot("n0-" + w); tap("core-back")
         }
         tap("tab-1"); let first = app.buttons["row-miniature"], last = app.buttons["row-chew"]
