@@ -13,9 +13,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: books, only: "-only-testing:illustanUITests/ScreensTest/testK_Uni" }
-          - { part: first, only: "-only-testing:illustanUITests/ScreensTest/test0_Ads -only-testing:illustanUITests/ScreensTest/testA_Walk -only-testing:illustanUITests/ScreensTest/testB_Many -only-testing:illustanUITests/ScreensTest/testC_Long" }
-          - { part: rest, only: "-skip-testing:illustanUITests/StoreTest -skip-testing:illustanUITests/ScreensTest/test0_Ads -skip-testing:illustanUITests/ScreensTest/testA_Walk -skip-testing:illustanUITests/ScreensTest/testB_Many -skip-testing:illustanUITests/ScreensTest/testC_Long -skip-testing:illustanUITests/ScreensTest/testK_Uni -skip-testing:illustanUITests/ScreensTest/testI_Account -skip-testing:illustanUITests/ScreensTest/testJ_Both" }
+          - { part: gift, only: "-only-testing:illustanUITests/ScreensTest/testE_Gift -only-testing:illustanUITests/ScreensTest/testE_End -only-testing:illustanUITests/ScreensTest/testP_Plus -only-testing:illustanUITests/ScreensTest/test1_Look -only-testing:illustanUITests/ScreensTest/testD_NewPicture" }
+          - { part: again, only: "-only-testing:illustanUITests/ScreensTest/testJ_Again -only-testing:illustanUITests/ScreensTest/testG_Streak -only-testing:illustanUITests/ScreensTest/testL_Books" }
+          - { part: small, only: "-only-testing:illustanUITests/ScreensTest/testH_Near -only-testing:illustanUITests/ScreensTest/test0_AdsEvery -only-testing:illustanUITests/ScreensTest/test0_AdFree -only-testing:illustanUITests/ScreensTest/testH_Core -only-testing:illustanUITests/ScreensTest/test2_Name -only-testing:illustanUITests/ScreensTest/testK_Forms -only-testing:illustanUITests/ScreensTest/testF_Check" }
+          - { part: ones, only: "-only-testing:illustanUITests/ScreensTest/test1_Name -only-testing:illustanUITests/ScreensTest/test1_Record -only-testing:illustanUITests/ScreensTest/test1_Eiken -only-testing:illustanUITests/ScreensTest/test1_Wide -only-testing:illustanUITests/ScreensTest/test1_New -only-testing:illustanUITests/ScreensTest/test1_Old -only-testing:illustanUITests/ScreensTest/test1_Home -only-testing:illustanUITests/ScreensTest/test1_Icon" }
+          - { part: start, only: "-only-testing:illustanUITests/ScreensTest/testQ_Intro -only-testing:illustanUITests/ScreensTest/testQ_US -only-testing:illustanUITests/ScreensTest/testQ_DE -only-testing:illustanUITests/ScreensTest/testP_Homes -only-testing:illustanUITests/ScreensTest/test1_Check" }
     steps:
       - uses: actions/checkout@v4
       - name: Xcode
