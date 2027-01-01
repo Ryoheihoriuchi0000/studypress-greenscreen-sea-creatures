@@ -95,7 +95,7 @@ struct HomeView: View {
     }
     /// Only its gold edge without Plus, filled with the accent color with it.
     private var crown: some View {
-        pin("crown", study.plus ? "Plusプラン、有効" : "Plusプラン", study.plus) { if !study.plus { buy = true } else if !store.elsewhere, store.plan?.id != PlusStore.lifetime { manage = true } else { settings = true } }.accessibilityIdentifier("crown")
+        pin("crown", study.plus ? "Plusプラン、有効" : "Plusプラン", study.plus) { if !study.plus { buy = true } else if !store.elsewhere, !PlusStore.forGood(store.plan?.id) { manage = true } else { settings = true } }.accessibilityIdentifier("crown")
     }
 
     // MARK: the book and the numbers

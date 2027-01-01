@@ -13,7 +13,9 @@ final class Pictures {
         #endif
         return URL(string: "https://ryoheihoriuchi0000.github.io/roze/1/")!
     }()
-    private struct Index: Codable { var pics: [String: String]; var more: String?; var core: String?; var ads: Bool?; var adsEvery: Int?; var adFreeHours: Double? }
+    private struct Index: Codable { var pics: [String: String]; var more: String?; var core: String?; var ads: Bool?; var adsEvery: Int?; var adFreeHours: Double?; var gift: [Span]? }
+    /// From when to when, in seconds since 1970; without "to" it goes on.
+    struct Span: Codable, Equatable, Sendable { let from: Double; var to: Double? }
 
     /// Word id -> hash of the newer drawing that is already on this device.
     private var newer: [String: String] = [:]
@@ -28,6 +30,8 @@ final class Pictures {
     private(set) var adsEvery = 2
     /// Hours without advertisements after the app came to this device: "adFreeHours" in the index of the website.
     private(set) var adFreeHours = 24.0
+    /// Whoever got the app for the first time in one of these has Plus for good: "gift" in the index of the website, turned on and off with ios/tools/gift.js. Without it nobody gets anything.
+    private(set) var gift: [Span] = []
     private(set) var changes = 0  // counts up whenever a drawing or the words under it became newer
     @ObservationIgnored private var lastCheck = Date.distantPast
     @ObservationIgnored private var busy = false
@@ -84,6 +88,7 @@ final class Pictures {
         if ads != (i.ads ?? true) { ads = i.ads ?? true }
         adsEvery = max(0, i.adsEvery ?? 2)
         adFreeHours = max(0, i.adFreeHours ?? 24)
+        if gift != i.gift ?? [] { gift = i.gift ?? [] }
         var n: [String: String] = [:]
         for (id, h) in i.pics {
             guard let w = Library.shared.word(id), FileManager.default.fileExists(atPath: file(h).path), Self.hash(bundled(w)) != h else { continue }

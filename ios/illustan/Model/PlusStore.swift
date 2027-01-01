@@ -9,6 +9,9 @@ import StoreKit
 final class PlusStore {
     static let monthly = "com.artemis.illustan.plus.monthly", yearly = "com.artemis.illustan.plus.yearly", lifetime = "com.artemis.illustan.plus.lifetime"
     private static let ids = [yearly, monthly, lifetime]
+    /// Plus for good without buying: the app was got while "gift" was on (Pictures.gift). It is no product of the App Store.
+    static let gift = "com.artemis.illustan.plus.gift"
+    static func forGood(_ id: String?) -> Bool { id == lifetime || id == gift }
     private static let keep = UserDefaults.standard
     nonisolated static var saved: Bool {
         if let t = UserDefaults.standard.object(forKey: "plus.test") as? Bool { return t }
@@ -37,6 +40,10 @@ final class PlusStore {
 
     private var remote = PlusCloud.grant  // bought on another device with the same account
 
+    /// Plus was given just now and the user has not been told yet: kept until the "OK", also when the app is closed before it.
+    private(set) var news = UserDefaults.standard.bool(forKey: "plus.gift.news")
+    func told() { news = false; Self.keep.removeObject(forKey: "plus.gift.news") }
+
     @ObservationIgnored private let study: Study
     @ObservationIgnored private var turn = 0
     @ObservationIgnored private var updates: Task<Void, Never>?
@@ -59,7 +66,7 @@ final class PlusStore {
     /// The plan that is on, for the page about Plus. "Plus の状態" shows it as with the yearly plan, so the owner sees the whole page.
     var plan: (id: String, name: String, end: Date?, renews: Bool)? {
         guard let id = test == true ? Self.yearly : owned ?? remote?.id else { return nil }
-        let name = switch id { case Self.monthly: "月額プラン"; case Self.yearly: "年額プラン"; default: "買い切り" }
+        let name = switch id { case Self.monthly: "月額プラン"; case Self.yearly: "年額プラン"; case Self.gift: "永久Plus"; default: "買い切り" }
         return (id, name, test == true ? Calendar.current.date(byAdding: .year, value: 1, to: .now) : owned == nil ? remote?.until : end, test == true || renewing)
     }
 
@@ -159,6 +166,13 @@ final class PlusStore {
             if best.productID != Self.lifetime, case .verified(let i)? = await best.subscriptionStatus?.renewalInfo, mine == turn, renewing != i.willAutoRenew { renewing = i.willAutoRenew }
             return
         }
+        let given = await gifted()
+        guard mine == turn else { return }
+        if given {
+            hold(Self.gift, until: nil)
+            PlusCloud.shared.give(Self.gift, nil)
+            return
+        }
         guard Self.keep.bool(forKey: "plus.on") else { share(PlusCloud.ended); return }
         if let owned, case .verified(let t)? = await Transaction.latest(for: owned) {
             guard mine == turn else { return }
@@ -171,11 +185,29 @@ final class PlusStore {
         if limit <= .now { finish(limit) }
     }
 
-    private func use(_ t: Transaction) {
-        Self.keep.set(true, forKey: "plus.on"); Self.keep.set(t.productID, forKey: "plus.id"); Self.keep.set(Date.now, forKey: "plus.seen")
-        if let e = t.expirationDate { Self.keep.set(e, forKey: "plus.end") } else { Self.keep.removeObject(forKey: "plus.end") }
-        if owned != t.productID { owned = t.productID }
-        if end != t.expirationDate { end = t.expirationDate }
+    /// Once given, it stays on this device, also when the switch is off again. A new device finds the same day at the App Store.
+    private func gifted() async -> Bool {
+        if Self.keep.bool(forKey: "plus.gift") { return true }
+        let spans = Pictures.shared.gift
+        guard !spans.isEmpty, let day = await Self.got()?.timeIntervalSince1970, spans.contains(where: { $0.from <= day && day < $0.to ?? .infinity }) else { return false }
+        Self.keep.set(true, forKey: "plus.gift"); Self.keep.set(true, forKey: "plus.gift.news"); news = true
+        return true
+    }
+    /// When this Apple Account got the app for the first time, signed by the App Store. nil: not known, or a test version.
+    private static func got() async -> Date? {
+        #if DEBUG
+        if let t = ProcessInfo.processInfo.environment["GOT"].flatMap(Double.init) { return Date(timeIntervalSince1970: t) }
+        #endif
+        guard case .verified(let t)? = try? await AppTransaction.shared, t.environment == .production else { return nil }
+        return t.originalPurchaseDate
+    }
+
+    private func use(_ t: Transaction) { hold(t.productID, until: t.expirationDate) }
+    private func hold(_ id: String, until: Date?) {
+        Self.keep.set(true, forKey: "plus.on"); Self.keep.set(id, forKey: "plus.id"); Self.keep.set(Date.now, forKey: "plus.seen")
+        if let until { Self.keep.set(until, forKey: "plus.end") } else { Self.keep.removeObject(forKey: "plus.end") }
+        if owned != id { owned = id }
+        if end != until { end = until }
         study.setPlus(true)
     }
     private func finish(_ d: Date) {

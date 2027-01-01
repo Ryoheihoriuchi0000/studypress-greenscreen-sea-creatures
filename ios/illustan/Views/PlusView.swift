@@ -4,6 +4,54 @@ import StoreKit
 /// The page about Plus is always red: it does not take the accent color.
 private let plusRed = Tone("E61A26")
 
+/// Told once to whoever was given Plus for good (PlusStore.gift).
+struct GiftView: View {
+    let close: () -> Void
+    private static let parts = [("infinity", "1日の単語数の上限なし"), ("paintpalette", "カラーのピクトグラム"), ("paintbrush.pointed", "アクセントカラーの変更"), ("circle.lefthalf.filled", "外観モードの変更"), ("rectangle.slash", "広告なし")]  // the names on the page about Plus
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 4) {
+                Pin(name: "crown", enamel: Tone(Tone.first).color, size: 76)
+                Text("アプリ公開記念").font(.system(size: 28, weight: .heavy)).foregroundStyle(plusRed.text).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
+            }
+            .padding(.top, 20).padding(.bottom, 18).frame(maxWidth: .infinity).background { Confetti() }.background(plusRed.color)
+            VStack(spacing: 18) {
+                Text("Plusプランを\n永久無料でプレゼント").font(.system(size: 20, weight: .heavy)).multilineTextAlignment(.center).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 11) {
+                    ForEach(Self.parts, id: \.0) { p in
+                        HStack(spacing: 10) {
+                            Image(systemName: p.0).font(.system(size: 16, weight: .bold)).foregroundStyle(plusRed.color).frame(width: 26).accessibilityHidden(true)
+                            Text(p.1).font(.system(size: 15, weight: .bold))
+                        }
+                    }
+                }
+                Button("OK", action: close).buttonStyle(BigButton(tone: plusRed)).accessibilityIdentifier("gift-ok")
+            }
+            .padding(20)
+        }
+        .foregroundStyle(Color.ink).background(Color.sheet).clipShape(RoundedRectangle(cornerRadius: 24))
+        .frame(maxWidth: 330).padding(.horizontal, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.black.opacity(0.6).ignoresSafeArea())
+        .contentShape(Rectangle()).dynamicTypeSize(.large).accessibilityElement(children: .contain).accessibilityAddTraits(.isModal)
+        .onAppear { Haptic.main.play() }
+    }
+}
+/// Small pieces of paper, always in the same places, and none behind the crown and the name.
+private struct Confetti: View {
+    private static let bits: [(x: CGFloat, y: CGFloat, turn: Double, tint: Int)] = [(0.06, 0.16, 20, 0), (0.15, 0.42, -35, 1), (0.24, 0.13, 60, 2), (0.05, 0.63, 75, 3), (0.28, 0.47, 10, 0), (0.34, 0.22, -20, 3), (0.11, 0.85, 40, 2), (0.66, 0.2, 35, 1), (0.73, 0.46, -60, 2), (0.79, 0.12, 15, 3), (0.86, 0.38, 50, 0), (0.95, 0.18, -25, 2), (0.94, 0.62, 30, 1), (0.89, 0.86, -70, 3)]
+    private static let tints = [Tone.first, "FFFFFF", "5AC8FA", "FF9EC4"].map { Tone($0).color }
+    var body: some View {
+        Canvas { c, z in
+            for b in Self.bits {
+                var c = c
+                c.translateBy(x: b.x * z.width, y: b.y * z.height); c.rotate(by: .degrees(b.turn))
+                c.fill(Path(roundedRect: CGRect(x: -6, y: -3.5, width: 12, height: 7), cornerRadius: 1.5), with: .color(Self.tints[b.tint]))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 /// What Plus does, then the yearly price beside the free plan, then every plan.
 struct PlusView: View {
     @Environment(Study.self) private var study
@@ -28,7 +76,7 @@ struct PlusView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     if step == 2 { Color.clear.frame(height: 4) } else { headline.foregroundStyle(plusRed.text).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7).frame(minHeight: 34).padding(.horizontal, 20).padding(.bottom, 12) }
-                    Group { switch step { case 1: if study.plus { VStack(spacing: 14) { status; what; if store.plan.map({ $0.id != PlusStore.lifetime }) ?? false { terms.padding(.top, 4) }; links(restore: false); if !store.elsewhere, store.plan.map({ $0.id != PlusStore.lifetime }) ?? false { Button("サブスクリプションを管理・解約") { manage = true }.buttonStyle(BigButton(fill: .paper)).accessibilityIdentifier("plus-manage") } } } else { what }; case 2: compare; default: plans } }.padding(.horizontal, 20)
+                    Group { switch step { case 1: if study.plus { VStack(spacing: 14) { status; what; if store.plan.map({ !PlusStore.forGood($0.id) }) ?? false { terms.padding(.top, 4) }; links(restore: false); if !store.elsewhere, store.plan.map({ !PlusStore.forGood($0.id) }) ?? false { Button("サブスクリプションを管理・解約") { manage = true }.buttonStyle(BigButton(fill: .paper)).accessibilityIdentifier("plus-manage") } } } else { what }; case 2: compare; default: plans } }.padding(.horizontal, 20)
                 }
                 .frame(maxWidth: 560).frame(maxWidth: .infinity)
                 .background(alignment: .top) {
@@ -59,7 +107,7 @@ struct PlusView: View {
             Label("有効", systemImage: "checkmark.seal.fill").font(.system(size: 17, weight: .heavy)).accessibilityIdentifier("plus-active")
             if let p = store.plan {
                 HStack { Text("契約中のプラン"); Spacer(minLength: 12); Text(p.name).fontWeight(.heavy) }.font(.system(size: 16, weight: .bold))
-                if p.id == PlusStore.lifetime { Text("無期限（買い切り）").font(.system(size: 14)).foregroundStyle(Color.sub) }
+                if PlusStore.forGood(p.id) { Text(p.id == PlusStore.gift ? "無期限" : "無期限（買い切り）").font(.system(size: 14)).foregroundStyle(Color.sub) }
                 else {
                     if let d = p.end {
                         let day = d.formatted(.dateTime.year().month().day().locale(Locale(identifier: "ja_JP")))

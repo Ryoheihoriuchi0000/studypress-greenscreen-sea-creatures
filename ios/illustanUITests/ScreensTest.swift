@@ -292,6 +292,31 @@ final class ScreensTest: Screens {
     }
 
     /// Plus ends: the next day has ten new words again, everything learned stays, and buying again brings the user's number back.
+    /// 永久Plus: nothing while it is off, nothing for somebody who had the app before, Plus for good for somebody who gets it while it is on, and it stays when it is off again.
+    func testE_Gift() throws {
+        let web = URL.temporaryDirectory.appending(path: "gift-\(UUID().uuidString)"), now = Date.now.timeIntervalSince1970
+        try FileManager.default.createDirectory(at: web, withIntermediateDirectories: true)
+        defer { app.terminate(); app.launchEnvironment["GOT"] = ""; app.launchEnvironment["REMOTE"] = nil; app.launch(); _ = app.buttons["start"].waitForExistence(timeout: 60); app.terminate(); try? FileManager.default.removeItem(at: web) }
+        let ok = app.buttons["gift-ok"]
+        func begin(_ gift: [[String: Double]]?, got: String) throws {
+            var i: [String: Any] = ["pics": [String: String]()]; if let gift { i["gift"] = gift }
+            try JSONSerialization.data(withJSONObject: i).write(to: web.appending(path: "index.json"))
+            app.terminate(); app.launchEnvironment["REMOTE"] = web.path; app.launchEnvironment["GOT"] = got; open()
+            for _ in 0..<120 where !app.buttons["start"].exists && !ok.exists { usleep(500_000) }  // the news may be there before the page is seen
+        }
+        func plus() -> Bool { app.buttons["crown"].label.hasSuffix("有効") }
+        func told(_ name: String) { XCTAssertTrue(ok.waitForExistence(timeout: 20), "no news"); shot(name); ok.tap(); XCTAssertTrue(ok.waitForNonExistence(timeout: 10)) }
+        try begin(nil, got: ""); sleep(3); XCTAssertFalse(plus(), "Plus before the test")
+        try begin(nil, got: "\(now)"); sleep(4); XCTAssertFalse(plus(), "off, and there is Plus")
+        try begin([["from": now - 100]], got: "\(now - 5000)"); sleep(4); XCTAssertFalse(plus(), "had the app before")
+        try begin([["from": now - 100]], got: "\(now)"); told("g0-news"); wait("no Plus while it is on") { plus() }; shot("g1-home")
+        tap("crown"); XCTAssertTrue(app.buttons["close"].waitForExistence(timeout: 20)); shot("g2-settings")
+        tap("plus-row"); XCTAssertTrue(app.descendants(matching: .any)["plus-active"].firstMatch.waitForExistence(timeout: 20)); shot("g3-plan")
+        XCTAssertTrue(app.staticTexts["永久Plus"].exists); XCTAssertFalse(app.buttons["サブスクリプションを管理・解約"].exists)
+        try begin([["from": now - 100, "to": now + 1]], got: ""); sleep(3); XCTAssertFalse(plus(), "a new phone without an answer of the App Store")
+        try begin([["from": now - 100, "to": now + 1]], got: "\(now)"); told("g4-news"); wait("a new phone after it is off") { plus() }
+        try begin(nil, got: "\(now)"); sleep(4); XCTAssertFalse(ok.exists, "told twice"); XCTAssertTrue(plus(), "gone when it was turned off")
+    }
     @MainActor func testE_End() async throws {
         try await shop.buyProduct(identifier: "com.artemis.illustan.plus.yearly")
         open()

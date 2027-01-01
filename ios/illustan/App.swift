@@ -13,6 +13,7 @@ struct IllustanApp: App {
             try? FileManager.default.removeItem(at: Study.folder.appending(path: "progress.json"))
             UserDefaults.standard.removeObject(forKey: "sync.owner")
         }
+        if ProcessInfo.processInfo.environment["GOT"] == "" { for k in ["plus.gift", "plus.gift.news", "plus.on", "plus.id", "plus.end", "plus.seen"] { UserDefaults.standard.removeObject(forKey: k) } }  // the gift of a test before this one
         #endif
         let s = Study()
         _account = State(initialValue: Account(study: s))
@@ -76,10 +77,13 @@ struct RootView: View {
             if phase == .active { await ads.inFront() } else if phase == .background { ads.away() }
         }
         .task { IconColor.look() }
+        .onChange(of: Pictures.shared.gift) { Task { await store.refresh() } }  // the switch was heard after the first look
         .onChange(of: ads.canShow) { if !ads.canShow { AdStrip.drop() } }
         .onChange(of: account.owner) { was, now in if was, !now { store.dropTest(); ads.dropTest() } }
         .onChange(of: study.plus) { if phase == .active { ads.startIfNeeded() } }
     }
+    /// After the name, and never in the middle of the words about the pages: they wait for it.
+    private var gift: Bool { store.news && seen && !name.isEmpty && !ads.cover && Tips.shared.step == nil }
     private var pages: some View {
         TabView(selection: $tab) {
             Tab("ホーム", systemImage: "house", value: 0) { page(HomeView { tab = 2 }, ground: .desk) }
@@ -95,8 +99,9 @@ struct RootView: View {
         .foregroundStyle(Color.ink)
         .accessibilityHidden(!seen || name.isEmpty)
         .overlay { if seen, !name.isEmpty, !ads.cover { TipsView() } }
-        .task(id: seen && !name.isEmpty && !ads.cover && Tips.shared.open) {
-            guard seen, !name.isEmpty, !ads.cover, Tips.shared.open else { return }
+        .overlay { if gift { GiftView { withAnimation { store.told() } }.transition(.opacity) } }.animation(.default, value: gift)
+        .task(id: seen && !name.isEmpty && !ads.cover && !store.news && Tips.shared.open) {
+            guard seen, !name.isEmpty, !ads.cover, !store.news, Tips.shared.open else { return }
             try? await Task.sleep(for: .seconds(0.6))
             if !Task.isCancelled { Tips.shared.start(questions: !(study.newLeft.isEmpty && study.reviews.isEmpty)) }
         }
