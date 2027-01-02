@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: gift, only: "-only-testing:illustanUITests/ScreensTest/testE_Gift -only-testing:illustanUITests/ScreensTest/testE_Link" }
+          - { part: rating, only: "-only-testing:illustanUITests/ScreensTest/testG_Streak" }
     steps:
       - uses: actions/checkout@v4
       - name: Xcode

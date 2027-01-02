@@ -957,17 +957,18 @@ final class ScreensTest: Screens {
         app.descendants(matching: .any)["設定"].firstMatch.tap(); tap("check"); wait("not kept") { left() == n - 3 }
     }
 
-    /// Three days in a row: nothing on the first, the page with the share button from the second, the question for a rating on the third.
+    /// Three days in a row: nothing on the first, the page with the share button from the second, the question for a rating on any day, the first too.
     func testG_Streak() throws {
-        for d in 0..<3 {
-            app.terminate(); app.launchEnvironment["DAYS"] = "\(10 + d)"; open()
+        for d in 0..<4 {
+            app.terminate(); app.launchEnvironment["DAYS"] = "\(10 + d)"; app.launchEnvironment["RATE"] = d == 0 || d == 3 ? "1" : nil; open()
             XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 60)); tap("book"); tap("book-toeic/500"); tap("set"); tap("start")
             var n = 0
             while !app.buttons["finish"].exists, !app.buttons["to-streak"].exists, n < 150 { app.buttons["skip"].tap(); usleep(500_000); n += 1 }
-            if d == 0 { XCTAssertTrue(app.buttons["finish"].exists); shot("g0-first-day"); continue }
+            if d == 0 { XCTAssertTrue(app.buttons["finish"].exists); shot("g0-first-day") }
+            if d == 0 || d == 3 { sleep(5); shot("g\(d)-rating"); continue }
             shot("g\(d)-finished"); tap("to-streak")
             XCTAssertTrue(app.staticTexts["streak"].waitForExistence(timeout: 10)); XCTAssertEqual(app.staticTexts["streak"].label, "\(d + 1)日連続"); shot("g\(d)-streak")
-            if d == 1 { tap("share"); sleep(4); shot("g1-share") } else { sleep(5); shot("g2-rating") }
+            if d == 1 { tap("share"); sleep(4); shot("g1-share") }
         }
         app.terminate(); app.launch(); XCTAssertTrue(app.buttons["days"].waitForExistence(timeout: 60)); sleep(9); shot("g3-home")
     }

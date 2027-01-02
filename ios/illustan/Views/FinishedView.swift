@@ -8,9 +8,15 @@ struct FinishedView: View {
     @State private var open: Word?
     @Environment(Study.self) private var study
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.requestReview) private var requestReview
 
     var body: some View {
-        if streak { StreakView(ids: today) } else { list }
+        ZStack { if streak { StreakView(ids: today) } else { list } }
+            .task {  // on whichever of the two pages is open by then
+                guard RatingAsk.due(study) else { return }
+                try? await Task.sleep(for: .seconds(2))
+                if !Task.isCancelled { RatingAsk.asked(study); requestReview() }
+            }
     }
     /// Today's words, then the ones that were reviewed.
     private var today: [String] { let t = study.today.ids, d = Set(t); return t + session.reviewed.filter { !d.contains($0) } }
@@ -111,7 +117,6 @@ struct StreakView: View {
     @State private var picture: Image?
     @Environment(Study.self) private var study
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.requestReview) private var requestReview
 
     var body: some View {
         VStack(spacing: 0) {
@@ -133,18 +138,19 @@ struct StreakView: View {
             r.scale = 3
             picture = r.uiImage.map { Image(uiImage: $0) }
         }
-        .task {  // Apple shows the question at most three times a year
-            guard RatingAsk.due(study) else { return }
-            try? await Task.sleep(for: .seconds(2))
-            if !Task.isCancelled { RatingAsk.asked(study); requestReview() }
-        }
     }
 }
 
-/// The question for a rating: from three days in a row, and then not again for 120 days.
+/// The question for a rating: once a day, after the questions. iOS shows it at most three times a year, and no more to who has rated.
 @MainActor enum RatingAsk {
     private static let key = "review.day"
-    static func due(_ s: Study) -> Bool { s.streak >= 3 && (UserDefaults.standard.object(forKey: key) as? Int).map { s.day - $0 >= 120 } ?? true }
+    static func due(_ s: Study) -> Bool {
+        #if DEBUG
+        let e = ProcessInfo.processInfo.environment
+        if e["STAY"] != nil, e["RATE"] == nil { return false }  // it would lie over the buttons of the test
+        #endif
+        return UserDefaults.standard.object(forKey: key) as? Int != s.day
+    }
     static func asked(_ s: Study) { UserDefaults.standard.set(s.day, forKey: key) }
 }
 
