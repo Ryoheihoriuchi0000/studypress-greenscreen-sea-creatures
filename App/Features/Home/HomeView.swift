@@ -98,6 +98,25 @@ struct HomeView: View {
         .tint(Color.utaAccentSoft)
     }
 
+    private func headline(title: CGFloat, brand: CGFloat, gap: CGFloat, top: CGFloat) -> some View {
+        VStack(spacing: gap) {
+            Text("会話があるのは、\nマッチ中だけ")
+                .font(.utaTitle(title))
+                .foregroundStyle(Color.utaTextPrimary)
+                .multilineTextAlignment(.center)
+                .lineSpacing(6)
+
+            Text("うたかた")
+                .font(.system(size: brand, weight: .heavy))
+                .foregroundStyle(Color.utaAccentSoft)
+                .padding(.top, top)
+
+            Text("切れば、その場の会話は終わる。")
+                .font(.utaBody(13))
+                .foregroundStyle(Color.utaTextSecondary)
+        }
+    }
+
     private var content: some View {
         ZStack {
             UtaBackground()
@@ -105,22 +124,12 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 Spacer()
 
-                VStack(spacing: 10) {
-                    Text("会話があるのは、\nマッチ中だけ")
-                        .font(.utaTitle(28))
-                        .foregroundStyle(Color.utaTextPrimary)
-                        .multilineTextAlignment(.center)
-                        .lineSpacing(6)
-
-                    Text("うたかた")
-                        .font(.system(size: 46, weight: .heavy))
-                        .foregroundStyle(Color.utaAccentSoft)
-                        .padding(.top, 18)
-
-                    Text("切れば、その場の会話は終わる。")
-                        .font(.utaBody(13))
-                        .foregroundStyle(Color.utaTextSecondary)
+                ViewThatFits(in: .vertical) {
+                    headline(title: 28, brand: 46, gap: 10, top: 18)
+                    headline(title: 24, brand: 38, gap: 8, top: 10)
+                    headline(title: 18, brand: 28, gap: 5, top: 2)
                 }
+                .layoutPriority(1)
 
                 Spacer()
 
@@ -188,6 +197,7 @@ struct HomeView: View {
                     .font(.utaCaption(11))
                     .foregroundStyle(Color.utaTextMuted)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 16)
                     .padding(.bottom, 28)
                     .padding(.horizontal, 32)

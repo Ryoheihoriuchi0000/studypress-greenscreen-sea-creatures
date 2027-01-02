@@ -395,6 +395,7 @@ struct RankView: View {
     private static func name(_ raw: String) -> String {
         if raw.isEmpty { return "名前のない人" }
         if case .blocked = ContentFilter.check(raw) { return "名前のない人" }
+        if ["殺", "死ね"].contains(where: raw.contains) { return "名前のない人" }
         return raw
     }
 }

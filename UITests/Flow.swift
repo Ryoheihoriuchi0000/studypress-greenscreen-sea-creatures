@@ -82,8 +82,11 @@ final class Flow: XCTestCase {
     func testF_Refused() {
         open("refuse_1"); wait(coin); filterButton.tap(); app.buttons["男性"].tap()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'この条件で話しかける'")).firstMatch.tap()
-        wait(app.alerts.firstMatch); shot("21-並べない時"); app.alerts.buttons["OK"].tap(); wait(app.buttons["はなしかける"])
+        wait(app.alerts.firstMatch); shot("21-並べない時"); app.alerts.buttons["OK"].tap(); wait(app.buttons["はなしかける"]); XCTAssertFalse(app.staticTexts["通話を終了しました"].exists)
         app.buttons["はなしかける"].tap(); wait(app.buttons["話す"]); XCTAssertFalse(app.staticTexts["男性"].exists)
+        // 背の低い端末で、毎日のポイントの表と終わりの知らせが一緒に出た時
+        app.buttons["見送る"].tap(); wait(app.buttons["やめる"]); app.buttons["やめる"].tap()
+        wait(app.staticTexts["通話を終了しました"]); sleep(1); shot("22-やめた後のホーム")
     }
 
     func testC_Plus() throws {

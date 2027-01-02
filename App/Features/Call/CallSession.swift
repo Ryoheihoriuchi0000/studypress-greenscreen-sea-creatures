@@ -95,6 +95,7 @@ final class CallSession: ObservableObject {
         socket.onQueueFailed = { [weak self] reason in
             guard let self, self.stage == .matching else { return }
             self.cancelMatching()
+            self.stage = .home  // 通話はしていないので「通話を終了しました」を出さない
             self.alertMessage = reason == "not_enough"
                 ? "ポイントが足りません。" : "いまは相手を絞れません。ポイントは減っていません。"
             Haptics.warning()

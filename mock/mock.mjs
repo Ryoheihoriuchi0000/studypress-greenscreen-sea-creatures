@@ -25,7 +25,7 @@ new WebSocketServer({ server: http }).on('connection', (ws) => {
     if (m.t === 'queue') { console.log(uid, 'queue', JSON.stringify(m.filter ?? null)); filter = m.filter;
       if (filter && uid.startsWith('refuse')) return send({ t: 'queue_failed', reason: 'unavailable' });
       send({ t: 'waiting' }); setTimeout(() => send({ t: 'matched', peer: 'peer', resume: 'r', direct: false, needsConsent: true, ice: [], ageBand: '20代', gender: filter?.gender || 'male', displayName: 'ぽんちゃん', avatarSymbol: 'cloud.fill',
-      ...(uid.startsWith('old') ? {} : { tips: true, deco: { tags: uid.startsWith('plain') ? ['games'] : ['sleepless', 'movies'] } }) }), filter ? 2500 : 800); }
+      ...(uid.startsWith('old') ? {} : { tips: true, deco: { tags: uid.startsWith('plain') ? ['games'] : ['sleepless', 'movies'] } }) }), filter ? 2500 : uid.startsWith('refuse') ? 5000 : 800); }
     if (m.t === 'accept_match') { send({ t: 'call_start' }); if (filter) { const o = await of(uid).byId(links.get(uid), 'filter'); send({ t: 'filter_used', points: o.points, filterFree: o.filterFree }); } setTimeout(() => send({ t: 'msg', id: '1', text: 'こんばんは', at: Date.now() }), 500); setTimeout(() => send({ t: 'msg', id: '2', text: '最近見た映画の話、しませんか', at: Date.now() }), 900); }
     if (m.t === 'msg') setTimeout(() => send({ t: 'tip', id: 'fun' }), 700);
     if (m.t === 'tip') { try { const o = await of(uid).byId(links.get(uid), 'tip', { id: m.id }); send({ t: 'tip_sent', id: m.id, points: o.points }); } catch (e) { send({ t: 'tip_failed', id: m.id, reason: e.code }); } }
