@@ -293,7 +293,7 @@ final class ScreensTest: Screens {
 
     /// Plus ends: the next day has ten new words again, everything learned stays, and buying again brings the user's number back.
     /// 永久Plus: nothing while it is off, nothing for somebody who had the app before, Plus for good for somebody who gets it while it is on, and it stays when it is off again.
-    func testE_Gift() throws {
+    @MainActor func testE_Gift() async throws {
         let web = URL.temporaryDirectory.appending(path: "gift-\(UUID().uuidString)"), now = Date.now.timeIntervalSince1970
         try FileManager.default.createDirectory(at: web, withIntermediateDirectories: true)
         defer { app.terminate(); app.launchEnvironment["GOT"] = ""; app.launchEnvironment["REMOTE"] = nil; app.launch(); _ = app.buttons["start"].waitForExistence(timeout: 60); app.terminate(); try? FileManager.default.removeItem(at: web) }
@@ -316,6 +316,14 @@ final class ScreensTest: Screens {
         try begin([["from": now - 100, "to": now + 1]], got: ""); sleep(3); XCTAssertFalse(plus(), "a new phone without an answer of the App Store")
         try begin([["from": now - 100, "to": now + 1]], got: "\(now)"); told("g4-news"); wait("a new phone after it is off") { plus() }
         try begin(nil, got: "\(now)"); sleep(4); XCTAssertFalse(ok.exists, "told twice"); XCTAssertTrue(plus(), "gone when it was turned off")
+        // For everybody: somebody who had the app long before, and somebody who pays by the year
+        try begin(nil, got: ""); sleep(2); XCTAssertFalse(plus())
+        try begin([["from": 0]], got: "\(now - 5_000_000)"); XCTAssertTrue(ok.waitForExistence(timeout: 20)); XCTAssertFalse(app.staticTexts["gift-paying"].exists); told("g6-before"); wait("no Plus for who had the app before") { plus() }
+        try begin(nil, got: ""); sleep(2); XCTAssertFalse(plus())
+        try await shop.buyProduct(identifier: "com.artemis.illustan.plus.yearly")
+        try begin([["from": 0]], got: "\(now - 5_000_000)"); XCTAssertTrue(ok.waitForExistence(timeout: 20)); XCTAssertTrue(app.staticTexts["gift-paying"].exists); told("g7-paying")
+        app.terminate(); try shop.expireSubscription(productIdentifier: "com.artemis.illustan.plus.yearly")
+        try begin(nil, got: "\(now - 5_000_000)"); sleep(4); XCTAssertFalse(ok.exists, "told twice"); XCTAssertTrue(plus(), "gone with the plan that was paid")
     }
     /// The event on the App Store opens the app at the home page, whatever page was open before.
     func testE_Link() throws {

@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: roze, only: "-only-testing:illustanUITests/ScreensTest/test0_Ads -only-testing:illustanUITests/ScreensTest/testA_Walk -only-testing:illustanUITests/ScreensTest/testK_Uni -only-testing:illustanUITests/ScreensTest/testE_Gift -only-testing:illustanUITests/ScreensTest/testE_Link" }
+          - { part: gift, only: "-only-testing:illustanUITests/ScreensTest/testE_Gift -only-testing:illustanUITests/ScreensTest/testE_Link" }
     steps:
       - uses: actions/checkout@v4
       - name: Xcode

@@ -164,6 +164,8 @@ final class PlusStore {
             use(best)
             PlusCloud.shared.give(best.productID, best.expirationDate)
             if best.productID != Self.lifetime, case .verified(let i)? = await best.subscriptionStatus?.renewalInfo, mine == turn, renewing != i.willAutoRenew { renewing = i.willAutoRenew }
+            // Somebody who pays by the month or year gets the gift too: told now, and it goes on when the paid time is over.
+            if best.productID != Self.lifetime { _ = await gifted() }
             return
         }
         let given = await gifted()

@@ -6,6 +6,8 @@ private let plusRed = Tone("E61A26")
 
 /// Told once to whoever was given Plus for good (PlusStore.gift).
 struct GiftView: View {
+    /// A plan is being paid for: it does not end by itself.
+    var paying = false
     let close: () -> Void
     private static let parts = [("infinity", "1日の単語数の上限なし"), ("paintpalette", "カラーのピクトグラム"), ("paintbrush.pointed", "アクセントカラーの変更"), ("circle.lefthalf.filled", "外観モードの変更"), ("rectangle.slash", "広告なし")]  // the names on the page about Plus
     var body: some View {
@@ -25,6 +27,7 @@ struct GiftView: View {
                         }
                     }
                 }
+                if paying { Text("契約中のプランは、App Store でいつでも解約できます。").font(.system(size: 14)).foregroundStyle(Color.sub).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("gift-paying") }
                 Button("OK", action: close).buttonStyle(BigButton(tone: plusRed)).accessibilityIdentifier("gift-ok")
             }
             .padding(20)

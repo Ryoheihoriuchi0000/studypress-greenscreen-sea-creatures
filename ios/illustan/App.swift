@@ -100,7 +100,7 @@ struct RootView: View {
         .foregroundStyle(Color.ink)
         .accessibilityHidden(!seen || name.isEmpty)
         .overlay { if seen, !name.isEmpty, !ads.cover { TipsView() } }
-        .overlay { if gift { GiftView { withAnimation { store.told() } }.transition(.opacity) } }.animation(.default, value: gift)
+        .overlay { if gift { GiftView(paying: store.plan.map { !PlusStore.forGood($0.id) && $0.renews } ?? false) { withAnimation { store.told() } }.transition(.opacity) } }.animation(.default, value: gift)
         .task(id: seen && !name.isEmpty && !ads.cover && !store.news && Tips.shared.open) {
             guard seen, !name.isEmpty, !ads.cover, !store.news, Tips.shared.open else { return }
             try? await Task.sleep(for: .seconds(0.6))
