@@ -70,7 +70,6 @@ struct SpiderWheelWidget: Widget {
 
     static var families: [WidgetFamily] {
         var out: [WidgetFamily] = [.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge]
-        if #available(iOS 27.0, *) { out.append(.systemExtraLargePortrait) }
         return out
     }
 
