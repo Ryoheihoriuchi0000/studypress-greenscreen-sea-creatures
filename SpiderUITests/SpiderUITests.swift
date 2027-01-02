@@ -4561,22 +4561,35 @@ final class WatchDesignShots: SpiderUITestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", L(name))).firstMatch.tap(); sleep(1)
     }
 
+    private func choose(_ name: String) {
+        let b = app.buttons[L(name)].firstMatch, w = app.windows.firstMatch
+        XCTAssertTrue(b.waitForExistence(timeout: 10), "\(name) が無い")
+        for _ in 0..<8 where b.frame.minX < 8 || b.frame.maxX > w.frame.width - 8 {
+            let y = b.frame.midY / w.frame.height, right = b.frame.midX > w.frame.width / 2
+            w.coordinate(withNormalizedOffset: CGVector(dx: right ? 0.7 : 0.4, dy: y))
+                .press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: right ? 0.4 : 0.7, dy: y)))
+            sleep(1)
+        }
+        b.tap(); sleep(1)
+    }
+
     func testPicker() {
         start()
         shot("home-off")
         openDesign(); shot("picker-off")
-        app.buttons[L("Gold")].firstMatch.tap(); sleep(1); shot("picker-gold")
+        choose("Gold"); shot("picker-gold")
         tab("Dial"); shot("picker-dial")
-        app.buttons[L("Green")].firstMatch.tap(); sleep(1); shot("picker-gold-green")
+        choose("Green"); shot("picker-gold-green")
         let sw = app.switches[L("Watch Design")].firstMatch
         XCTAssertEqual(sw.value as? String, "1")
         sw.tap(); sleep(1); shot("picker-switch-off")
-        app.buttons[L("White")].firstMatch.tap(); sleep(1); shot("picker-dial-turns-on")
+        choose("White"); shot("picker-dial-turns-on")
         XCTAssertEqual(sw.value as? String, "1", "文字盤を選んでもオンにならない")
     }
 
     func testPickerKeepsPlace() {
         start(frame: "birch", dial: "leather", look: "light")
+        app.terminate(); app.launch(); XCTAssertTrue(button("Settings").waitForExistence(timeout: 20)); sleep(2)
         openDesign(); shot("light-frame-end")
         tab("Dial"); shot("light-dial-end")
     }

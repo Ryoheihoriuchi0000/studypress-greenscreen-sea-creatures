@@ -702,6 +702,8 @@ struct WatchDesignView: View {
                     if !on { frame = .none } else { pick { frame = .silver } }
                 }))
                 .labelsHidden()
+                .toggleStyle(.switch)
+                .tint(WheelPainter.red)
             }
         }
         .sheet(isPresented: $showPaywall) { PaywallView().debugScreenFrame() }
