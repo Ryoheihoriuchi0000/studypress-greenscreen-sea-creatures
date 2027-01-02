@@ -8,41 +8,40 @@ jobs:
   check:
     runs-on: macos-26
     timeout-minutes: 60
-    concurrency: { group: "check-${{ matrix.part }}", cancel-in-progress: true }
+    concurrency: { group: "check-${{ matrix.p }}", cancel-in-progress: true }
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { part: rating, only: "-only-testing:illustanUITests/ScreensTest/testG_Streak" }
+        p: [small]
     steps:
       - uses: actions/checkout@v4
       - name: Xcode
         run: |
+          ls -d /Applications/Xcode*.app
           sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1)"
           xcodebuild -version
-          echo "TEST_RUNNER_REMOTE=$PWD/remote/app/1" >> "$GITHUB_ENV"
       - id: parts
         uses: actions/cache/restore@v4
-        with: { path: build/dd/SourcePackages, key: "parts-${{ hashFiles('ios/illustan.xcodeproj/project.pbxproj') }}", restore-keys: parts- }
+        with: { path: build/dd/SourcePackages, key: "spin-${{ hashFiles('Spider.xcodeproj/project.pbxproj') }}", restore-keys: spin- }
       - name: Build and walk through the screens
-        env: { ONLY: "${{ matrix.only }}", p: small }
+        env: { p: "${{ matrix.p }}" }
         run: |
           bad=0; mkdir -p "$RUNNER_TEMP/shots"
-          id=$(xcrun simctl list devices available -j | python3 ios/tools/device.py $p)
+          id=$(xcrun simctl list devices available -j | python3 device.py $p)
           xcrun simctl boot "$id" &
-          xcodebuild build-for-testing -project ios/illustan.xcodeproj -scheme illustan -destination "id=$id" -derivedDataPath build/dd CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= -quiet
+          xcodebuild build-for-testing -project Spider.xcodeproj -scheme Spider -destination "id=$id" -derivedDataPath build/dd CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= -quiet
           date +"built %T"; wait; xcrun simctl bootstatus "$id"; date +"booted %T"
           xcrun simctl status_bar "$id" override --time 9:41 --batteryState discharging --batteryLevel 100 --dataNetwork wifi --wifiBars 3 --cellularMode active --cellularBars 4 || true
           for _ in $(seq 18); do [ "$(sysctl -n vm.loadavg | awk '{print ($2 < 6)}')" = 1 ] && break; sleep 10; done; uptime
-          xcrun simctl install "$id" build/dd/Build/Products/Debug-iphonesimulator/illustan.app
-          xcodebuild test-without-building -project ios/illustan.xcodeproj -scheme illustan -destination "id=$id" -derivedDataPath build/dd -resultBundlePath "$RUNNER_TEMP/$p.xcresult" $ONLY || bad=1
-          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$p.xcresult" --output-path "$RUNNER_TEMP/shots/$p" || true
+          t() { xcodebuild test-without-building -project Spider.xcodeproj -scheme Spider -destination "id=$id" -derivedDataPath build/dd -resultBundlePath "$RUNNER_TEMP/$1.xcresult" $2 || bad=1
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$1.xcresult" --output-path "$RUNNER_TEMP/shots/$1" || true; }
+          t review "-only-testing:SpiderUITests/ReviewShots"
           exit $bad
       - name: Keep the parts for the next time
-        if: always() && steps.parts.outputs.cache-hit != 'true'
+        if: always() && matrix.p == 'small' && steps.parts.outputs.cache-hit != 'true'
         continue-on-error: true
         uses: actions/cache/save@v4
         with: { path: build/dd/SourcePackages, key: "${{ steps.parts.outputs.cache-primary-key }}" }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "shots-${{ matrix.part }}", path: "${{ runner.temp }}/shots", retention-days: 1, if-no-files-found: ignore }
+        with: { name: "shots-${{ matrix.p }}", path: "${{ runner.temp }}/shots", retention-days: 1, if-no-files-found: ignore }

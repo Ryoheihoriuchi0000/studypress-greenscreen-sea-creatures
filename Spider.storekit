@@ -1,0 +1,64 @@
+{
+  "identifier" : "SPIDER-LOCAL-TEST",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "14000",
+      "familyShareable" : false,
+      "internalID" : "LIFETIME01",
+      "localizations" : [
+        { "description" : "Unlock TimeSpinner Plus forever", "displayName" : "Lifetime", "locale" : "en_US" }
+      ],
+      "productID" : "com.artemis.spider.plus.lifetime",
+      "referenceName" : "TimeSpinner Plus Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : { "_storeKitErrors" : [] },
+  "subscriptionGroups" : [
+    {
+      "id" : "PLUSGROUP1",
+      "localizations" : [],
+      "name" : "TimeSpinner Plus",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "displayPrice" : "1000",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "MONTHLY001",
+          "introductoryOffer" : null,
+          "localizations" : [
+            { "description" : "TimeSpinner Plus monthly", "displayName" : "Monthly", "locale" : "en_US" }
+          ],
+          "productID" : "com.artemis.spider.plus.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "TimeSpinner Plus Monthly",
+          "subscriptionGroupID" : "PLUSGROUP1",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "displayPrice" : "4000",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "YEARLY0001",
+          "introductoryOffer" : {
+            "internalID" : "TRIAL00001",
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P3D"
+          },
+          "localizations" : [
+            { "description" : "TimeSpinner Plus yearly with a 3-day free trial", "displayName" : "Yearly", "locale" : "en_US" }
+          ],
+          "productID" : "com.artemis.spider.plus.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "TimeSpinner Plus Yearly",
+          "subscriptionGroupID" : "PLUSGROUP1",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : { "major" : 3, "minor" : 0 }
+}

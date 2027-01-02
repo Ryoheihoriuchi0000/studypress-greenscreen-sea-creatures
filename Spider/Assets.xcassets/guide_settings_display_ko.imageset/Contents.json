@@ -1,0 +1,13 @@
+{
+  "images": [
+    {
+      "filename": "guide_settings_display_ko.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
