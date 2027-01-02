@@ -1,0 +1,13 @@
+{
+  "images": [
+    {
+      "filename": "guide_view_week_zh-Hant.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
