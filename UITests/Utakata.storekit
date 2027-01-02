@@ -1,0 +1,8 @@
+{"identifier":"UTAKATA1","nonRenewingSubscriptions":[],"products":[
+{"displayPrice":"160","familyShareable":false,"internalID":"1001","localizations":[{"description":"10","displayName":"10","locale":"ja"}],"productID":"com.artemis.utakata.points10","referenceName":"10","type":"Consumable"},
+{"displayPrice":"480","familyShareable":false,"internalID":"1002","localizations":[{"description":"35","displayName":"35","locale":"ja"}],"productID":"com.artemis.utakata.points35","referenceName":"35","type":"Consumable"},
+{"displayPrice":"1200","familyShareable":false,"internalID":"1003","localizations":[{"description":"100","displayName":"100","locale":"ja"}],"productID":"com.artemis.utakata.points100","referenceName":"100","type":"Consumable"}],
+"settings":{"_locale":"ja","_storefront":"JPN","_failTransactionsEnabled":false},
+"subscriptionGroups":[{"id":"2001","localizations":[],"name":"Plus","subscriptions":[
+{"adHocOffers":[],"codeOffers":[],"displayPrice":"500","familyShareable":false,"groupNumber":1,"internalID":"1004","introductoryOffer":null,"localizations":[{"description":"Plus","displayName":"Plus","locale":"ja"}],"productID":"com.artemis.utakata.plus.monthly","recurringSubscriptionPeriod":"P1M","referenceName":"Plus","subscriptionGroupID":"2001","type":"RecurringSubscription"}]}],
+"version":{"major":4,"minor":0}}
