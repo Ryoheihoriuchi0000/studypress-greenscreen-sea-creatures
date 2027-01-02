@@ -1,0 +1,13 @@
+{
+  "images": [
+    {
+      "filename": "guide_tag_choice_zh-Hans.jpg",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

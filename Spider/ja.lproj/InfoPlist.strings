@@ -1,0 +1,3 @@
+"NSUserTrackingUsageDescription" = "あなたに合った広告の表示と、広告の効果の測定に使用します。";
+"NSCalendarsFullAccessUsageDescription" = "カレンダーアプリの予定を円に表示し、TimeSpinner の予定をカレンダーアプリに書き込むために使用します。";
+"CFBundleName" = "TimeSpinner";

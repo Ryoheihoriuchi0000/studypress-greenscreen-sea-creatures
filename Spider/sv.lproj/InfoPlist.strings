@@ -1,0 +1,3 @@
+"NSUserTrackingUsageDescription" = "Används för att visa annonser som är mer relevanta för dig och för att mäta hur väl annonserna fungerar.";
+"NSCalendarsFullAccessUsageDescription" = "Visar händelser från din app Kalender på hjulet.";
+"CFBundleName" = "TimeSpinner";
