@@ -1,0 +1,8 @@
+/* バンドルを正式に日本語ローカライズ済みにするためのファイル。
+   Info.plist に CFBundleDevelopmentRegion = ja と CFBundleLocalizations = ["ja"]
+   を書いていても、**.lproj を1つも持たないアプリを iOS は英語扱いすることがある**。
+   その場合、アプリ側が文言を持たない通知の許可ダイアログが英語で出る
+   （ATT やマイクは Info.plist の日本語文字列があるので本文だけ日本語になる）。
+   中身は表示名1行で足りる。消さないこと。 */
+"CFBundleDisplayName" = "うたかた";
+"CFBundleName" = "うたかた";
