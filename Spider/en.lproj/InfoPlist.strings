@@ -1,3 +1,0 @@
-"NSUserTrackingUsageDescription" = "Used to show ads that are more relevant to you and to measure how well ads perform.";
-"NSCalendarsFullAccessUsageDescription" = "Shows events from your Calendar app on the wheel, and writes TimeSpinner events to the Calendar app.";
-"CFBundleName" = "TimeSpinner";
